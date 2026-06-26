@@ -1,0 +1,87 @@
+@model employee.Models.Employee
+@{
+    ViewData["Title"] = Model.FullName + " Details";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="glass-card">
+            <!-- Header -->
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-color">
+                <a asp-action="Index" class="btn btn-secondary-custom btn-sm px-2.5 py-1.5"><i class="bi bi-arrow-left"></i></a>
+                <h4 class="mb-0 fw-bold">Employee Profile Details</h4>
+            </div>
+
+            <!-- Profile Info Header -->
+            <div class="d-flex flex-column flex-md-row align-items-center gap-4 mb-5">
+                <div class="avatar bg-opacity-10 bg-primary text-primary" style="width: 80px; height: 80px; font-size: 2.25rem; background-color: rgba(99, 102, 241, 0.1);">
+                    @(Model.FirstName.Substring(0,1) + Model.LastName.Substring(0,1))
+                </div>
+                <div class="text-center text-md-start">
+                    <h3 class="fw-bold mb-1">@Model.FullName</h3>
+                    <div class="text-muted mb-2"><i class="bi bi-briefcase me-1.5"></i> @Model.Position</div>
+                    <span class="badge-status @(Model.Status == "Active" ? "badge-status-active" : "badge-status-inactive")">
+                        <i class="bi @(Model.Status == "Active" ? "bi-check-circle-fill" : "bi-dash-circle-fill")"></i>
+                        @Model.Status
+                    </span>
+                </div>
+            </div>
+
+            <!-- Profile Information Grid -->
+            <div class="row g-4 mb-5">
+                <!-- Personal Info -->
+                <div class="col-12 col-md-6">
+                    <h6 class="text-muted fw-semibold text-uppercase small mb-3">Contact Information</h6>
+                    <div class="d-flex flex-column gap-3">
+                        <div>
+                            <div class="small text-muted">Email Address</div>
+                            <div class="fw-medium text-primary">@Model.Email</div>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Phone Number</div>
+                            <div class="fw-medium text-primary">@Model.Phone</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignment Info -->
+                <div class="col-12 col-md-6">
+                    <h6 class="text-muted fw-semibold text-uppercase small mb-3">Job Details</h6>
+                    <div class="d-flex flex-column gap-3">
+                        <div>
+                            <div class="small text-muted">Department</div>
+                            <div class="fw-medium text-primary">
+                                <a asp-controller="Department" asp-action="Details" asp-route-id="@Model.DepartmentId" class="text-decoration-none text-indigo fw-semibold">
+                                    @(Model.Department?.Name ?? "Unassigned")
+                                </a>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Date of Joining</div>
+                            <div class="fw-medium text-primary">@Model.JoiningDate.ToString("MMMM dd, yyyy")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Info -->
+                <div class="col-12 border-top border-color pt-4">
+                    <h6 class="text-muted fw-semibold text-uppercase small mb-3">Compensation Details</h6>
+                    <div class="row">
+                        <div class="col-6 col-md-4">
+                            <div class="small text-muted">Annual Base Salary</div>
+                            <div class="fs-4 fw-bold text-primary">@Model.Salary.ToString("C2")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="border-top border-color pt-4 d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-secondary-custom">Back to Directory</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary-custom">
+                    <i class="bi bi-pencil me-1.5"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

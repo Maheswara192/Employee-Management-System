@@ -1,0 +1,32 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPS/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+binstar/
+obj/
+bin/
+
+# Tooling
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Database & local data
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dotnet install script
+dotnet-install.ps1

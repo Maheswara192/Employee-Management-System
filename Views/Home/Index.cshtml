@@ -1,0 +1,236 @@
+@model employee.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Statistics Overview -->
+<div class="row g-4 mb-4">
+    <!-- Total Employees -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="glass-card stat-primary h-100">
+            <div class="card-stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="card-stat-value">@Model.TotalEmployees</div>
+            <div class="card-stat-label">Total Employees</div>
+            <div class="mt-2 text-muted small">
+                <span class="text-success fw-semibold">@Model.ActiveEmployees Active</span> &bull; 
+                <span class="text-danger fw-semibold">@Model.InactiveEmployees Inactive</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Departments -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="glass-card stat-success h-100">
+            <div class="card-stat-icon">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="card-stat-value">@Model.TotalDepartments</div>
+            <div class="card-stat-label">Departments</div>
+            <div class="mt-2 text-muted small">
+                Active business divisions
+            </div>
+        </div>
+    </div>
+
+    <!-- Average Salary -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="glass-card stat-info h-100">
+            <div class="card-stat-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <div class="card-stat-value">@Model.AverageSalary.ToString("C0")</div>
+            <div class="card-stat-label">Avg. Active Salary</div>
+            <div class="mt-2 text-muted small">
+                Per active employee / year
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Budget -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="glass-card stat-warning h-100">
+            <div class="card-stat-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div class="card-stat-value">@Model.TotalBudget.ToString("C0")</div>
+            <div class="card-stat-label">Total Budget</div>
+            <div class="mt-2 text-muted small">
+                Combined department allocation
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Hires -->
+    <div class="col-12 col-xl-7">
+        <div class="glass-card h-100 p-0">
+            <div class="p-4 border-bottom border-color d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Employee Additions</h5>
+                <a asp-controller="Employee" asp-action="Index" class="btn btn-secondary-custom btn-sm">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Joined</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentEmployees != null && Model.RecentEmployees.Any())
+                        {
+                            foreach (var emp in Model.RecentEmployees)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar avatar-sm bg-light text-secondary" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                                @(emp.FirstName.Substring(0, 1) + emp.LastName.Substring(0, 1))
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-primary">@emp.FullName</div>
+                                                <div class="small text-muted">@emp.Position</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border-color border px-2.5 py-1.5 rounded-pill">
+                                            @emp.Department?.Name
+                                        </span>
+                                    </td>
+                                    <td class="small">@emp.JoiningDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <span class="badge-status @(emp.Status == "Active" ? "badge-status-active" : "badge-status-inactive")">
+                                            <i class="bi @(emp.Status == "Active" ? "bi-check-circle-fill" : "bi-dash-circle-fill")"></i>
+                                            @emp.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="bi bi-people display-6 d-block mb-3 opacity-25"></i>
+                                    No employee records found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Budgets -->
+    <div class="col-12 col-xl-5">
+        <div class="glass-card h-100">
+            <h5 class="mb-4">Department Distribution</h5>
+            <div class="chart-container mb-4" style="position: relative; height:220px; width:100%">
+                <canvas id="deptChart"></canvas>
+            </div>
+            
+            <div class="mt-4">
+                <h6 class="text-muted fw-semibold text-uppercase small mb-3">Department Headcounts</h6>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var dept in Model.DepartmentStats)
+                    {
+                        <div>
+                            <div class="d-flex justify-content-between text-secondary small fw-semibold mb-1">
+                                <span>@dept.DepartmentName (@dept.DepartmentCode)</span>
+                                <span>@dept.EmployeeCount Employees</span>
+                            </div>
+                            <div class="progress" style="height: 6px; background-color: var(--border-color);">
+                                @{
+                                    var percent = Model.TotalEmployees > 0 
+                                        ? (double)dept.EmployeeCount / Model.TotalEmployees * 100 
+                                        : 0;
+                                }
+                                <div class="progress-bar" role="progressbar" style="width: @percent%; background-color: var(--accent-color);" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('deptChart').getContext('2d');
+            
+            // Get database data passed from Razor Model
+            const labels = [];
+            const data = [];
+            
+            @foreach (var dept in Model.DepartmentStats)
+            {
+                <text>
+                    labels.push('@Html.Raw(dept.DepartmentName)');
+                    data.push(@dept.EmployeeCount);
+                </text>
+            }
+
+            // Generate premium harmonious palette dynamically
+            const colors = [
+                '#6366f1', // Indigo
+                '#10b981', // Emerald
+                '#f59e0b', // Amber
+                '#06b6d4', // Cyan
+                '#ec4899', // Pink
+                '#8b5cf6'  // Purple
+            ];
+
+            const borderColors = [
+                '#4f46e5',
+                '#059669',
+                '#d97706',
+                '#0891b2',
+                '#db2777',
+                '#7c3aed'
+            ];
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderColor: borderColors.slice(0, labels.length),
+                        borderWidth: 1,
+                        hoverOffset: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim(),
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 11,
+                                    weight: '500'
+                                },
+                                padding: 15
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        });
+    </script>
+}

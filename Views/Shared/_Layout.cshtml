@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Employee Hub</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <div class="app-wrapper">
+            <!-- Sidebar -->
+            <aside class="app-sidebar">
+                <div class="sidebar-header">
+                    <div class="avatar" style="background: white !important; color: var(--accent-color) !important;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h4>Employee Hub</h4>
+                </div>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item">
+                        <a asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a asp-controller="Employee" asp-action="Index">
+                            <i class="bi bi-person-badge"></i> Employees
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a asp-controller="Department" asp-action="Index">
+                            <i class="bi bi-building"></i> Departments
+                        </a>
+                    </li>
+                </ul>
+                <div class="sidebar-footer">
+                    <div>Logged in as:</div>
+                    <div class="text-white fw-semibold text-truncate" title="@User.Identity.Name">@User.Identity.Name</div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="app-content">
+                <!-- Top Navbar -->
+                <header class="app-navbar">
+                    <h5 class="mb-0 fw-semibold text-secondary">
+                        @ViewData["PageHeader"]
+                    </h5>
+                    <div class="navbar-user-profile">
+                        <!-- Theme Toggle -->
+                        <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Toggle Light/Dark Theme">
+                            <i id="theme-icon" class="bi bi-moon-fill"></i>
+                        </button>
+                        
+                        <div class="avatar fw-bold" title="@User.Identity.Name">
+                            @(User.Identity.Name?.Split('@')[0].Substring(0, 1).ToUpper() ?? "A")
+                        </div>
+                        <a class="btn btn-secondary-custom py-1.5 px-3 btn-sm" asp-controller="Account" asp-action="Logout">
+                            <i class="bi bi-box-arrow-right me-1"></i> Logout
+                        </a>
+                    </div>
+                </header>
+
+                <main role="main" class="page-container">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Fullscreen layout for login -->
+        <main role="main" class="w-100 h-100">
+            @RenderBody()
+        </main>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

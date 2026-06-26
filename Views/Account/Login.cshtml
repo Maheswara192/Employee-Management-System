@@ -1,0 +1,54 @@
+@model employee.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Administrator Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-body">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <div class="avatar mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem; background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <h2>Employee Hub</h2>
+            <p class="text-muted small">Sign in to manage employees and departments</p>
+        </div>
+
+        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label text-white-50">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-white-10 text-white-50"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control" placeholder="admin@company.com" autocomplete="username" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label text-white-50">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-white-10 text-white-50"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" autocomplete="current-password" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input bg-transparent border-white-10" />
+                    <label asp-for="RememberMe" class="form-check-label text-white-50 small">Keep me signed in</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom w-100 py-2.5">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
